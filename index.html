@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>বিকাশ রেফারেল</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:Arial,sans-serif;background:#f5f5f5;min-height:100vh;display:flex;align-items:center;justify-content:center}
+  .main{position:relative;width:100%;max-width:400px;min-height:400px;background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,0.1);overflow:hidden}
+  .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem 2.5rem;text-align:center;position:relative}
+  .settings-btn{position:absolute;top:1rem;right:1rem;background:transparent;border:none;padding:6px;cursor:pointer;color:#888;font-size:24px;line-height:1}
+  .settings-btn:hover{color:#333}
+  .logo{width:72px;height:72px;background:#e2136e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem}
+  .logo span{color:#fff;font-size:22px;font-weight:700;letter-spacing:-0.5px}
+  h1{font-size:22px;font-weight:700;color:#222;margin-bottom:0.5rem}
+  .desc{font-size:14px;color:#666;margin-bottom:1.8rem;line-height:1.6;max-width:280px}
+  .ref-btn{background:#e2136e;color:#fff;border:none;border-radius:8px;padding:13px 28px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+  .ref-btn:hover{background:#c4115e}
+  .no-link{font-size:13px;color:#aaa;margin-top:0.5rem}
+  .loading{font-size:13px;color:#aaa;margin-top:0.5rem}
+  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center}
+  .overlay.active{display:flex}
+  .modal{background:#fff;border-radius:14px;padding:1.75rem;width:90%;max-width:340px;box-shadow:0 4px 24px rgba(0,0,0,0.18)}
+  .modal h2{font-size:17px;font-weight:700;color:#222;margin-bottom:1.2rem}
+  .modal label{font-size:13px;color:#555;display:block;margin-bottom:4px;margin-top:14px}
+  .modal label:first-of-type{margin-top:0}
+  .modal input{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;color:#222;outline:none;background:#fafafa}
+  .modal input:focus{border-color:#e2136e;background:#fff}
+  .error{color:#d32f2f;font-size:12px;margin-top:4px;min-height:16px}
+  .success{color:#388e3c;font-size:12px;margin-top:4px;min-height:16px}
+  .btn-row{display:flex;gap:8px;margin-top:1.2rem}
+  .btn-cancel{flex:1;padding:9px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;border:1px solid #ddd;background:#fff;color:#555}
+  .btn-cancel:hover{background:#f5f5f5}
+  .btn-submit{flex:1;padding:9px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;border:none;background:#e2136e;color:#fff}
+  .btn-submit:hover{background:#c4115e}
+  .btn-submit:disabled{background:#ccc;cursor:not-allowed}
+  .optional{color:#aaa;font-size:11px;font-weight:400}
+</style>
+</head>
+<body>
+
+<div class="main">
+  <div class="hero">
+    <button class="settings-btn" id="settingsBtn" title="সেটিংস">⚙</button>
+    <div class="logo"><span>bKash</span></div>
+    <h1>বিকাশ রেফারেল</h1>
+    <p class="desc">রেফারেল লিংকে ক্লিক করে বিকাশ অ্যাপ ডাউনলোড করুন এবং বোনাস পান!</p>
+    <div id="linkArea">
+      <span class="loading" id="loadingText">লোড হচ্ছে...</span>
+      <span class="no-link" id="noLink" style="display:none">রেফারেল লিংক এখনো সেট করা হয়নি।</span>
+      <a id="refLink" href="#" target="_blank" style="display:none" rel="noopener">
+        <button class="ref-btn">&#8599; রেফারেল লিংকে যান</button>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <div id="loginView">
+      <h2>🔐 সেটিংস</h2>
+      <label for="passInput">পাসওয়ার্ড</label>
+      <input type="password" id="passInput" placeholder="পাসওয়ার্ড দিন" />
+      <div class="error" id="passError"></div>
+      <div class="btn-row">
+        <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
+        <button class="btn-submit" id="loginBtn" onclick="checkPass()">প্রবেশ করুন</button>
+      </div>
+    </div>
+    <div id="settingsView" style="display:none">
+      <h2>⚙ রেফারেল সেটিংস</h2>
+      <label for="linkInput">রেফারেল লিংক</label>
+      <input type="url" id="linkInput" placeholder="https://..." />
+      <div class="error" id="linkError"></div>
+      <label for="newPassInput">নতুন পাসওয়ার্ড <span class="optional">(ঐচ্ছিক)</span></label>
+      <input type="password" id="newPassInput" placeholder="পরিবর্তন না করলে ফাঁকা রাখুন" />
+      <div class="success" id="saveSuccess"></div>
+      <div class="btn-row">
+        <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
+        <button class="btn-submit" id="saveBtn" onclick="saveSettings()">সেভ করুন</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  // ✅ এখানে তোমার Firebase config বসাও
+  const firebaseConfig = {
+  apiKey: "AIzaSyC0ogODNObdGVCbbI3LFto3nbqNHvyiruo",
+  authDomain: "bk-refer.firebaseapp.com",
+  projectId: "bk-refer",
+  storageBucket: "bk-refer.firebasestorage.app",
+  messagingSenderId: "584006232488",
+  appId: "1:584006232488:web:28c57a40acba25e481959d",
+  measurementId: "G-NBM8T9ST7B"
+};
+
+  const app = initializeApp(firebaseConfig);
+  const db = getDatabase(app);
+  const dbRef = ref(db, 'referral');
+
+  const DEFAULT_PASS = '1234';
+
+  // ── Page load: Firebase থেকে link পড়ো ──
+  async function init() {
+    try {
+      const snap = await get(dbRef);
+      const data = snap.val();
+      document.getElementById('loadingText').style.display = 'none';
+      if (data && data.url) {
+        const a = document.getElementById('refLink');
+        a.href = data.url;
+        a.style.display = 'inline-block';
+      } else {
+        document.getElementById('noLink').style.display = 'block';
+      }
+    } catch (e) {
+      document.getElementById('loadingText').textContent = 'লোড ব্যর্থ হয়েছে।';
+    }
+  }
+
+  // ── Settings button ──
+  document.getElementById('settingsBtn').onclick = function () {
+    document.getElementById('loginView').style.display = 'block';
+    document.getElementById('settingsView').style.display = 'none';
+    document.getElementById('passInput').value = '';
+    document.getElementById('passError').textContent = '';
+    document.getElementById('overlay').classList.add('active');
+    setTimeout(() => document.getElementById('passInput').focus(), 100);
+  };
+
+  // ── Password check ──
+  window.checkPass = async function () {
+    const v = document.getElementById('passInput').value;
+    if (!v) { document.getElementById('passError').textContent = 'পাসওয়ার্ড দিন'; return; }
+    const btn = document.getElementById('loginBtn');
+    btn.disabled = true;
+    btn.textContent = 'যাচাই হচ্ছে...';
+    try {
+      const snap = await get(dbRef);
+      const data = snap.val();
+      const savedPass = (data && data.pass) ? data.pass : DEFAULT_PASS;
+      if (v === savedPass) {
+        document.getElementById('loginView').style.display = 'none';
+        document.getElementById('settingsView').style.display = 'block';
+        document.getElementById('linkInput').value = (data && data.url) ? data.url : '';
+        document.getElementById('newPassInput').value = '';
+        document.getElementById('linkError').textContent = '';
+        document.getElementById('saveSuccess').textContent = '';
+      } else {
+        document.getElementById('passError').textContent = 'পাসওয়ার্ড ভুল হয়েছে';
+      }
+    } catch (e) {
+      document.getElementById('passError').textContent = 'সংযোগ ব্যর্থ হয়েছে';
+    }
+    btn.disabled = false;
+    btn.textContent = 'প্রবেশ করুন';
+  };
+
+  // ── Save settings ──
+  window.saveSettings = async function () {
+    const link = document.getElementById('linkInput').value.trim();
+    const np = document.getElementById('newPassInput').value;
+    if (!link) { document.getElementById('linkError').textContent = 'লিংক দিন'; return; }
+    if (!link.startsWith('http')) { document.getElementById('linkError').textContent = 'সঠিক URL দিন (http দিয়ে শুরু)'; return; }
+    document.getElementById('linkError').textContent = '';
+    const btn = document.getElementById('saveBtn');
+    btn.disabled = true;
+    btn.textContent = 'সেভ হচ্ছে...';
+    try {
+      const snap = await get(dbRef);
+      const data = snap.val() || {};
+      const newData = {
+        url: link,
+        pass: np ? np : (data.pass || DEFAULT_PASS)
+      };
+      await set(dbRef, newData);
+      document.getElementById('saveSuccess').textContent = '✅ সফলভাবে সেভ হয়েছে!';
+      // মূল page আপডেট করো
+      const a = document.getElementById('refLink');
+      a.href = link;
+      a.style.display = 'inline-block';
+      document.getElementById('noLink').style.display = 'none';
+      setTimeout(() => closeModal(), 1200);
+    } catch (e) {
+      document.getElementById('linkError').textContent = 'সেভ ব্যর্থ হয়েছে, আবার চেষ্টা করুন';
+    }
+    btn.disabled = false;
+    btn.textContent = 'সেভ করুন';
+  };
+
+  // ── Close modal ──
+  window.closeModal = function () {
+    document.getElementById('overlay').classList.remove('active');
+  };
+
+  // ── Enter key ──
+  document.getElementById('passInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') window.checkPass();
+  });
+
+  // ── Overlay click to close ──
+  document.getElementById('overlay').addEventListener('click', function (e) {
+    if (e.target === this) window.closeModal();
+  });
+
+  init();
+</script>
+</body>
+</html>
