@@ -1,215 +1,788 @@
 <!DOCTYPE html>
 <html lang="bn">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>বিকাশ রেফারেল</title>
-<style>
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:Arial,sans-serif;background:#f5f5f5;min-height:100vh;display:flex;align-items:center;justify-content:center}
-  .main{position:relative;width:100%;max-width:400px;min-height:400px;background:#fff;border-radius:16px;box-shadow:0 2px 16px rgba(0,0,0,0.1);overflow:hidden}
-  .hero{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:3rem 1.5rem 2.5rem;text-align:center;position:relative}
-  .settings-btn{position:absolute;top:1rem;right:1rem;background:transparent;border:none;padding:6px;cursor:pointer;color:#888;font-size:24px;line-height:1}
-  .settings-btn:hover{color:#333}
-  .logo{width:72px;height:72px;background:#e2136e;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-bottom:1.2rem}
-  .logo span{color:#fff;font-size:22px;font-weight:700;letter-spacing:-0.5px}
-  h1{font-size:22px;font-weight:700;color:#222;margin-bottom:0.5rem}
-  .desc{font-size:14px;color:#666;margin-bottom:1.8rem;line-height:1.6;max-width:280px}
-  .ref-btn{background:#e2136e;color:#fff;border:none;border-radius:8px;padding:13px 28px;font-size:15px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
-  .ref-btn:hover{background:#c4115e}
-  .no-link{font-size:13px;color:#aaa;margin-top:0.5rem}
-  .loading{font-size:13px;color:#aaa;margin-top:0.5rem}
-  .overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:100;align-items:center;justify-content:center}
-  .overlay.active{display:flex}
-  .modal{background:#fff;border-radius:14px;padding:1.75rem;width:90%;max-width:340px;box-shadow:0 4px 24px rgba(0,0,0,0.18)}
-  .modal h2{font-size:17px;font-weight:700;color:#222;margin-bottom:1.2rem}
-  .modal label{font-size:13px;color:#555;display:block;margin-bottom:4px;margin-top:14px}
-  .modal label:first-of-type{margin-top:0}
-  .modal input{width:100%;padding:9px 12px;border:1px solid #ddd;border-radius:8px;font-size:14px;color:#222;outline:none;background:#fafafa}
-  .modal input:focus{border-color:#e2136e;background:#fff}
-  .error{color:#d32f2f;font-size:12px;margin-top:4px;min-height:16px}
-  .success{color:#388e3c;font-size:12px;margin-top:4px;min-height:16px}
-  .btn-row{display:flex;gap:8px;margin-top:1.2rem}
-  .btn-cancel{flex:1;padding:9px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:500;border:1px solid #ddd;background:#fff;color:#555}
-  .btn-cancel:hover{background:#f5f5f5}
-  .btn-submit{flex:1;padding:9px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600;border:none;background:#e2136e;color:#fff}
-  .btn-submit:hover{background:#c4115e}
-  .btn-submit:disabled{background:#ccc;cursor:not-allowed}
-  .optional{color:#aaa;font-size:11px;font-weight:400}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NID তথ্য এক্সট্রাক্টর ও কুইক কপি টুল</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #0f9d58;
+      --primary-dark: #0b7d45;
+      --primary-light: #e6f7ef;
+      --dark-btn: #1e293b;
+      --dark-btn-hover: #0f172a;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #1e293b;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+
+    .app-header {
+      background: linear-gradient(135deg, #0d8a4e 0%, #109c58 100%);
+      color: #ffffff;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.12);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .header-inner { max-width: 600px; margin: 0 auto; }
+    .header-title { font-size: 1.18rem; font-weight: 700; line-height: 1.25; letter-spacing: 0.2px; }
+    .header-subtitle { font-size: 0.78rem; opacity: 0.92; margin-top: 2px; }
+
+    .container { max-width: 600px; margin: 18px auto 40px; padding: 0 14px; }
+
+    .main-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 4px 20px rgba(15,23,42,0.06);
+      border: 1px solid #e2e8f0;
+    }
+
+    /* Upload box */
+    .upload-box {
+      border: 2px dashed #cbd5e1;
+      border-radius: 14px;
+      padding: 24px 16px;
+      text-align: center;
+      background-color: #ffffff;
+      transition: all 0.2s ease;
+    }
+
+    .upload-box.dragover {
+      border-color: var(--primary);
+      background-color: var(--primary-light);
+    }
+
+    .icon-badge {
+      width: 56px; height: 56px;
+      background-color: #d1fae5;
+      color: #059669;
+      border-radius: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .upload-title { font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-bottom: 6px; }
+
+    .upload-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      max-width: 340px;
+      margin: 0 auto 18px;
+    }
+
+    .kbd-badge {
+      display: inline-block;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 0 6px;
+      font-family: 'Inter', monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 340px;
+      margin: 0 auto;
+    }
+
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 12px 16px;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.96rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.1s ease, background-color 0.2s ease;
+    }
+
+    .btn:active { transform: scale(0.98); }
+
+    .btn-green {
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 3px 10px rgba(15,157,88,0.25);
+    }
+    .btn-green:hover { background-color: var(--primary-dark); }
+
+    .btn-dark { background-color: var(--dark-btn); color: #ffffff; }
+    .btn-dark:hover { background-color: var(--dark-btn-hover); }
+
+    /* Image Preview */
+    .preview-area { display: none; margin-top: 14px; text-align: center; }
+
+    .preview-area img {
+      max-width: 100%;
+      max-height: 220px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      object-fit: contain;
+      background: #f8fafc;
+    }
+
+    .preview-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-top: 8px;
+    }
+
+    .mini-btn {
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      cursor: pointer;
+    }
+
+    .mini-btn.danger { color: #dc2626; border-color: #fecaca; background: #fef2f2; }
+
+    /* Paste Section */
+    .lens-section {
+      margin-top: 18px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .lens-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      gap: 8px;
+    }
+
+    .lens-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Big paste button */
+    .paste-big-btn {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 3px 10px rgba(15,157,88,0.25);
+      transition: background 0.2s, transform 0.1s;
+    }
+
+    .paste-big-btn:active { transform: scale(0.98); }
+    .paste-big-btn:hover { background: var(--primary-dark); }
+
+    .paste-hint {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    /* Manual textarea (collapsed by default, expand if needed) */
+    .manual-toggle {
+      font-size: 0.8rem;
+      color: #2563eb;
+      background: none;
+      border: none;
+      cursor: pointer;
+      text-decoration: underline;
+      margin-top: 10px;
+      display: block;
+      width: 100%;
+      text-align: center;
+      font-family: inherit;
+    }
+
+    .lens-textarea {
+      display: none;
+      width: 100%;
+      min-height: 90px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 10px;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      font-size: 0.88rem;
+      resize: vertical;
+      background: #ffffff;
+      color: #1e293b;
+      margin-top: 10px;
+    }
+
+    .lens-textarea.open { display: block; }
+    .lens-textarea:focus { outline: none; border-color: var(--primary); }
+
+    .manual-parse-btn {
+      display: none;
+      width: 100%;
+      margin-top: 8px;
+      padding: 10px;
+      background: var(--dark-btn);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .manual-parse-btn.open { display: block; }
+
+    /* Result Section */
+    .result-section { margin-top: 18px; display: none; }
+
+    .result-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    .result-header h3 { font-size: 1.05rem; color: #0f172a; }
+
+    .copy-all-btn {
+      background: var(--dark-btn);
+      color: #fff;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .field-list { display: flex; flex-direction: column; gap: 11px; }
+
+    .field-card {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+
+    .field-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 5px; }
+
+    .serial-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .serial-num {
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.72rem;
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .field-input-row { display: flex; gap: 8px; }
+
+    .field-input {
+      flex: 1;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-size: 0.94rem;
+      font-family: 'Hind Siliguri', 'Inter', sans-serif;
+      font-weight: 600;
+      color: #0f172a;
+      background: #ffffff;
+    }
+
+    .field-input:focus { outline: none; border-color: var(--primary); }
+
+    .copy-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 7px;
+      padding: 0 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .copy-btn:hover { background: var(--primary-dark); }
+    .copy-btn.copied { background: #0f172a; }
+
+    /* Info box */
+    .info-box {
+      margin-top: 16px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+
+    .info-list { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+
+    .info-list li {
+      font-size: 0.86rem;
+      color: #334155;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      line-height: 1.4;
+    }
+
+    .check-icon { color: var(--primary); font-weight: 700; flex-shrink: 0; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #0f172a;
+      color: #fff;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 100;
+      pointer-events: none;
+    }
+
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+  </style>
 </head>
 <body>
 
-<div class="main">
-  <div class="hero">
-    <button class="settings-btn" id="settingsBtn" title="সেটিংস">⚙</button>
-    <div class="logo"><span>bKash</span></div>
-    <h1>বিকাশ রেফারেল</h1>
-    <p class="desc">রেফারেল লিংকে ক্লিক করে বিকাশ অ্যাপ ডাউনলোড করুন এবং বোনাস পান!</p>
-    <div id="linkArea">
-      <span class="loading" id="loadingText">লোড হচ্ছে...</span>
-      <span class="no-link" id="noLink" style="display:none">রেফারেল লিংক এখনো সেট করা হয়নি।</span>
-      <a id="refLink" href="#" target="_blank" style="display:none" rel="noopener">
-        <button class="ref-btn">&#8599; রেফারেল লিংকে যান</button>
-      </a>
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="header-title">NID তথ্য এক্সট্রাক্টর ও কুইক কপি টুল</div>
+      <div class="header-subtitle">বাংলাদেশ জাতীয় পরিচয়পত্র থেকে স্বয়ংক্রিয়ভাবে তথ্য সংগ্রহ ও কপি করুন</div>
     </div>
-  </div>
-</div>
+  </header>
 
-<div class="overlay" id="overlay">
-  <div class="modal">
-    <div id="loginView">
-      <h2>🔐 সেটিংস</h2>
-      <label for="passInput">পাসওয়ার্ড</label>
-      <input type="password" id="passInput" placeholder="পাসওয়ার্ড দিন" />
-      <div class="error" id="passError"></div>
-      <div class="btn-row">
-        <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
-        <button class="btn-submit" id="loginBtn" onclick="checkPass()">প্রবেশ করুন</button>
+  <main class="container">
+    <div class="main-card">
+
+      <!-- Upload / Camera Box -->
+      <div class="upload-box" id="dropZone">
+        <div class="icon-badge">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+            <polyline points="21 15 16 10 5 21"></polyline>
+          </svg>
+        </div>
+
+        <h2 class="upload-title">এনআইডি (NID) কার্ডের ছবি দিন</h2>
+        <p class="upload-desc">
+          ছবি এখানে ড্র্যাগ করুন, গ্যালারি থেকে বেছে নিন, অথবা ক্যামেরা দিয়ে সরাসরি Google Lens-এ স্ক্যান করুন।
+          ডেস্কটপে <span class="kbd-badge">Ctrl+V</span> দিয়ে পেস্ট করতে পারবেন।
+        </p>
+
+        <div class="btn-group">
+          <button type="button" class="btn btn-green" onclick="document.getElementById('fileInput').click()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            ফাইল থেকে ছবি নির্বাচন করুন
+          </button>
+
+          <!-- Camera = opens Google Lens directly on Android -->
+          <button type="button" class="btn btn-dark" onclick="openGoogleLensCamera()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
+              <circle cx="12" cy="13" r="4"></circle>
+            </svg>
+            ক্যামেরা / Google Lens দিয়ে স্ক্যান করুন
+          </button>
+        </div>
+
+        <input type="file" id="fileInput" accept="image/*" hidden />
+
+        <!-- Image Preview (for file/paste uploads) -->
+        <div class="preview-area" id="previewArea">
+          <img id="previewImg" src="" alt="NID Preview" />
+          <div class="preview-actions">
+            <button type="button" class="mini-btn danger" onclick="clearImage()">✕ ছবি মুছুন</button>
+          </div>
+        </div>
       </div>
-    </div>
-    <div id="settingsView" style="display:none">
-      <h2>⚙ রেফারেল সেটিংস</h2>
-      <label for="linkInput">রেফারেল লিংক</label>
-      <input type="url" id="linkInput" placeholder="https://..." />
-      <div class="error" id="linkError"></div>
-      <label for="newPassInput">নতুন পাসওয়ার্ড <span class="optional">(ঐচ্ছিক)</span></label>
-      <input type="password" id="newPassInput" placeholder="পরিবর্তন না করলে ফাঁকা রাখুন" />
-      <div class="success" id="saveSuccess"></div>
-      <div class="btn-row">
-        <button class="btn-cancel" onclick="closeModal()">বাতিল</button>
-        <button class="btn-submit" id="saveBtn" onclick="saveSettings()">সেভ করুন</button>
+
+      <!-- Paste Section — single button -->
+      <div class="lens-section">
+        <p class="paste-hint" style="margin-bottom:10px;">Google Lens → "Select all" → "Copy text" করুন, তারপর নিচের বাটনে চাপুন</p>
+        <button type="button" class="paste-big-btn" onclick="pasteAndParse()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+            <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+          </svg>
+          📋 পেস্ট করুন ও তথ্য সাজান
+        </button>
+        <textarea id="lensInput" class="lens-textarea" style="display:none;"></textarea>
       </div>
+
+      <!-- Serial Output Cards -->
+      <div class="result-section" id="resultSection">
+        <div class="result-header">
+          <h3>সিরিয়াল অনুযায়ী প্রাপ্ত তথ্য</h3>
+          <button type="button" class="copy-all-btn" onclick="copyAllFields()">সব কপি করুন</button>
+        </div>
+
+        <div class="field-list">
+          <div class="field-card">
+            <div class="field-top">
+              <span class="serial-label"><span class="serial-num">০১</span> নাম (বাংলা)</span>
+            </div>
+            <div class="field-input-row">
+              <input type="text" id="f_name_bn" class="field-input" placeholder="বাংলা নাম" />
+              <button type="button" class="copy-btn" onclick="copyField('f_name_bn', this)">কপি</button>
+            </div>
+          </div>
+
+          <div class="field-card">
+            <div class="field-top">
+              <span class="serial-label"><span class="serial-num">০২</span> Name (English)</span>
+            </div>
+            <div class="field-input-row">
+              <input type="text" id="f_name_en" class="field-input" placeholder="ENGLISH NAME" />
+              <button type="button" class="copy-btn" onclick="copyField('f_name_en', this)">কপি</button>
+            </div>
+          </div>
+
+          <div class="field-card">
+            <div class="field-top">
+              <span class="serial-label"><span class="serial-num">০৩</span> পিতার নাম</span>
+            </div>
+            <div class="field-input-row">
+              <input type="text" id="f_father" class="field-input" placeholder="পিতার নাম" />
+              <button type="button" class="copy-btn" onclick="copyField('f_father', this)">কপি</button>
+            </div>
+          </div>
+
+          <div class="field-card">
+            <div class="field-top">
+              <span class="serial-label"><span class="serial-num">০৪</span> মাতার নাম</span>
+            </div>
+            <div class="field-input-row">
+              <input type="text" id="f_mother" class="field-input" placeholder="মাতার নাম" />
+              <button type="button" class="copy-btn" onclick="copyField('f_mother', this)">কপি</button>
+            </div>
+          </div>
+
+          <div class="field-card">
+            <div class="field-top">
+              <span class="serial-label"><span class="serial-num">০৫</span> জন্ম তারিখ (DD/MM/YYYY)</span>
+            </div>
+            <div class="field-input-row">
+              <input type="text" id="f_dob" class="field-input" placeholder="DD/MM/YYYY" />
+              <button type="button" class="copy-btn" onclick="copyField('f_dob', this)">কপি</button>
+            </div>
+          </div>
+
+          <div class="field-card">
+            <div class="field-top">
+              <span class="serial-label"><span class="serial-num">০৬</span> এনআইডি নম্বর</span>
+            </div>
+            <div class="field-input-row">
+              <input type="text" id="f_nid" class="field-input" placeholder="NID নম্বর" />
+              <button type="button" class="copy-btn" onclick="copyField('f_nid', this)">কপি</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Box -->
+      <div class="info-box">
+        <ul class="info-list">
+          <li><span class="check-icon">✓</span> স্মার্ট কার্ড ও পুরাতন লেমিনেটেড উভয় এনআইডি কার্ড সাপোর্ট করে।</li>
+          <li><span class="check-icon">✓</span> জন্ম তারিখ স্বয়ংক্রিয়ভাবে <strong>DD/MM/YYYY</strong> ফরম্যাটে সাজানো হবে।</li>
+          <li><span class="check-icon">✓</span> প্রতিটি তথ্য আলাদা বক্সে এডিট ও এক ক্লিকেই কপি করতে পারবেন।</li>
+        </ul>
+      </div>
+
     </div>
-  </div>
-</div>
+  </main>
 
-<!-- Firebase SDK -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-  import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+  <div id="toast" class="toast">কপি করা হয়েছে!</div>
 
-  // ✅ এখানে তোমার Firebase config বসাও
-  const firebaseConfig = {
-  apiKey: "AIzaSyC0ogODNObdGVCbbI3LFto3nbqNHvyiruo",
-  authDomain: "bk-refer.firebaseapp.com",
-  projectId: "bk-refer",
-  storageBucket: "bk-refer.firebasestorage.app",
-  messagingSenderId: "584006232488",
-  appId: "1:584006232488:web:28c57a40acba25e481959d",
-  measurementId: "G-NBM8T9ST7B"
-};
+  <script>
+    const fileInput = document.getElementById('fileInput');
+    const dropZone = document.getElementById('dropZone');
+    const previewArea = document.getElementById('previewArea');
+    const previewImg = document.getElementById('previewImg');
+    const lensInput = document.getElementById('lensInput');
+    const resultSection = document.getElementById('resultSection');
 
-  const app = initializeApp(firebaseConfig);
-  const db = getDatabase(app);
-  const dbRef = ref(db, 'referral');
+    let manualOpen = false;
 
-  const DEFAULT_PASS = '1234';
-
-  // ── Page load: Firebase থেকে link পড়ো ──
-  async function init() {
-    try {
-      const snap = await get(dbRef);
-      const data = snap.val();
-      document.getElementById('loadingText').style.display = 'none';
-      if (data && data.url) {
-        const a = document.getElementById('refLink');
-        a.href = data.url;
-        a.style.display = 'inline-block';
-      } else {
-        document.getElementById('noLink').style.display = 'block';
-      }
-    } catch (e) {
-      document.getElementById('loadingText').textContent = 'লোড ব্যর্থ হয়েছে।';
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2200);
     }
-  }
 
-  // ── Settings button ──
-  document.getElementById('settingsBtn').onclick = function () {
-    document.getElementById('loginView').style.display = 'block';
-    document.getElementById('settingsView').style.display = 'none';
-    document.getElementById('passInput').value = '';
-    document.getElementById('passError').textContent = '';
-    document.getElementById('overlay').classList.add('active');
-    setTimeout(() => document.getElementById('passInput').focus(), 100);
-  };
-
-  // ── Password check ──
-  window.checkPass = async function () {
-    const v = document.getElementById('passInput').value;
-    if (!v) { document.getElementById('passError').textContent = 'পাসওয়ার্ড দিন'; return; }
-    const btn = document.getElementById('loginBtn');
-    btn.disabled = true;
-    btn.textContent = 'যাচাই হচ্ছে...';
-    try {
-      const snap = await get(dbRef);
-      const data = snap.val();
-      const savedPass = (data && data.pass) ? data.pass : DEFAULT_PASS;
-      if (v === savedPass) {
-        document.getElementById('loginView').style.display = 'none';
-        document.getElementById('settingsView').style.display = 'block';
-        document.getElementById('linkInput').value = (data && data.url) ? data.url : '';
-        document.getElementById('newPassInput').value = '';
-        document.getElementById('linkError').textContent = '';
-        document.getElementById('saveSuccess').textContent = '';
-      } else {
-        document.getElementById('passError').textContent = 'পাসওয়ার্ড ভুল হয়েছে';
-      }
-    } catch (e) {
-      document.getElementById('passError').textContent = 'সংযোগ ব্যর্থ হয়েছে';
-    }
-    btn.disabled = false;
-    btn.textContent = 'প্রবেশ করুন';
-  };
-
-  // ── Save settings ──
-  window.saveSettings = async function () {
-    const link = document.getElementById('linkInput').value.trim();
-    const np = document.getElementById('newPassInput').value;
-    if (!link) { document.getElementById('linkError').textContent = 'লিংক দিন'; return; }
-    if (!link.startsWith('http')) { document.getElementById('linkError').textContent = 'সঠিক URL দিন (http দিয়ে শুরু)'; return; }
-    document.getElementById('linkError').textContent = '';
-    const btn = document.getElementById('saveBtn');
-    btn.disabled = true;
-    btn.textContent = 'সেভ হচ্ছে...';
-    try {
-      const snap = await get(dbRef);
-      const data = snap.val() || {};
-      const newData = {
-        url: link,
-        pass: np ? np : (data.pass || DEFAULT_PASS)
+    function handleImageFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        previewImg.src = e.target.result;
+        previewArea.style.display = 'block';
+        showToast('ছবি লোড হয়েছে! Google Lens থেকে টেক্সট কপি করে পেস্ট করুন');
       };
-      await set(dbRef, newData);
-      document.getElementById('saveSuccess').textContent = '✅ সফলভাবে সেভ হয়েছে!';
-      // মূল page আপডেট করো
-      const a = document.getElementById('refLink');
-      a.href = link;
-      a.style.display = 'inline-block';
-      document.getElementById('noLink').style.display = 'none';
-      setTimeout(() => closeModal(), 1200);
-    } catch (e) {
-      document.getElementById('linkError').textContent = 'সেভ ব্যর্থ হয়েছে, আবার চেষ্টা করুন';
+      reader.readAsDataURL(file);
     }
-    btn.disabled = false;
-    btn.textContent = 'সেভ করুন';
-  };
 
-  // ── Close modal ──
-  window.closeModal = function () {
-    document.getElementById('overlay').classList.remove('active');
-  };
+    fileInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
 
-  // ── Enter key ──
-  document.getElementById('passInput').addEventListener('keydown', e => {
-    if (e.key === 'Enter') window.checkPass();
-  });
+    function clearImage() {
+      previewImg.src = '';
+      previewArea.style.display = 'none';
+      fileInput.value = '';
+    }
 
-  // ── Overlay click to close ──
-  document.getElementById('overlay').addEventListener('click', function (e) {
-    if (e.target === this) window.closeModal();
-  });
+    // Drag & drop
+    dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+    dropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropZone.classList.remove('dragover');
+      if (e.dataTransfer.files.length) handleImageFile(e.dataTransfer.files[0]);
+    });
 
-  init();
-</script>
+    // Ctrl+V image paste (desktop)
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let item of items) {
+        if (item.type.startsWith('image/')) {
+          handleImageFile(item.getAsFile());
+          return;
+        }
+      }
+    });
+
+    // Auto-parse when typing/pasting in manual textarea
+    lensInput.addEventListener('paste', () => setTimeout(parseLensText, 100));
+
+    // Toggle manual textarea
+    function toggleManual() {
+      manualOpen = !manualOpen;
+      lensInput.classList.toggle('open', manualOpen);
+      document.getElementById('manualParseBtn').classList.toggle('open', manualOpen);
+      document.getElementById('manualToggle').textContent = manualOpen
+        ? '▲ ম্যানুয়াল বক্স বন্ধ করুন'
+        : '✎ নিজে টেক্সট পেস্ট করতে চাইলে এখানে চাপুন';
+      if (manualOpen) lensInput.focus();
+    }
+
+    // ONE-TAP: paste from clipboard and auto parse
+    async function pasteAndParse() {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (!text || !text.trim()) {
+          showToast('ক্লিপবোর্ডে কোনো টেক্সট নেই — Google Lens থেকে আগে কপি করুন');
+          return;
+        }
+        lensInput.value = text;
+        parseLensText();
+      } catch (err) {
+        // Browser blocked clipboard read (e.g. no focus or permission)
+        // Open manual box as fallback
+        if (!manualOpen) toggleManual();
+        lensInput.focus();
+        showToast('বক্সে চেপে ধরে Paste করুন — তারপর স্বয়ংক্রিয়ভাবে সাজাবে');
+      }
+    }
+
+    // Open Google Lens camera directly (Android)
+    function openGoogleLensCamera() {
+      // Try Android intent for Lens camera scan
+      const intentUrl = 'intent://lens/#Intent;scheme=googleapp;package=com.google.ar.lens;action=com.google.android.apps.lens.action.CAMERA_SCAN;end';
+
+      // Fallback: open Google Lens on the web
+      // We try the intent, then fall back after a short delay
+      let appOpened = false;
+
+      const startTime = Date.now();
+
+      window.addEventListener('blur', function onBlur() {
+        if (Date.now() - startTime < 3000) appOpened = true;
+        window.removeEventListener('blur', onBlur);
+      }, { once: true });
+
+      window.location.href = intentUrl;
+
+      setTimeout(() => {
+        if (!appOpened) {
+          // On iOS or desktop, fall back to web Lens upload
+          window.open('https://lens.google.com/', '_blank');
+        }
+      }, 2000);
+    }
+
+    // Date formatter
+    function formatDOB(rawDate) {
+      const months = {
+        jan:'01', january:'01', feb:'02', february:'02',
+        mar:'03', march:'03', apr:'04', april:'04',
+        may:'05', jun:'06', june:'06', jul:'07', july:'07',
+        aug:'08', august:'08', sep:'09', sept:'09', september:'09',
+        oct:'10', october:'10', nov:'11', november:'11',
+        dec:'12', december:'12'
+      };
+      const m1 = rawDate.match(/(\d{1,2})[\s\-\/]+([A-Za-z]+)[\s\-\/,]+(\d{4})/);
+      if (m1) {
+        const dd = m1[1].padStart(2, '0');
+        const mm = months[m1[2].toLowerCase()] || m1[2];
+        return `${dd}/${mm}/${m1[3]}`;
+      }
+      const m2 = rawDate.match(/(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{4})/);
+      if (m2) return `${m2[1].padStart(2,'0')}/${m2[2].padStart(2,'0')}/${m2[3]}`;
+      return rawDate.trim();
+    }
+
+    // Parser
+    function parseLensText() {
+      const raw = lensInput.value.trim();
+      if (!raw) return;
+
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      let nameBn = '', nameEn = '', father = '', mother = '', dob = '', nid = '';
+
+      for (const line of lines) {
+        const dobMatch = line.match(/(\d{1,2}[\s\-\/]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*[\s\-\/,]+\d{4}|\d{1,2}[\-\/\.]\d{1,2}[\-\/\.]\d{4})/i);
+        if (dobMatch && !dob) { dob = formatDOB(dobMatch[1]); }
+      }
+
+      for (const line of lines) {
+        const cleaned = line.replace(/[\s\-]/g, '');
+        const nidMatch = cleaned.match(/(?:IDNO|NIDNo|NID|No)?[:\.]?(\d{10}|\d{13}|\d{17})/i);
+        if (nidMatch && !nid) { nid = nidMatch[1]; }
+      }
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i];
+        const nextLine = lines[i + 1] || '';
+
+        if (!nameBn && /^নাম\s*[:ঃ\-]?/.test(line)) {
+          const inline = line.replace(/^নাম\s*[:ঃ\-]?\s*/, '').trim();
+          nameBn = inline || nextLine;
+        }
+        if (!nameEn && /^Name\s*[:\-]?/i.test(line)) {
+          const inline = line.replace(/^Name\s*[:\-]?\s*/i, '').trim();
+          nameEn = inline || nextLine;
+        }
+        if (!father && /^(?:পিতা|পিতার নাম)\s*[:ঃ\-]?/.test(line)) {
+          const inline = line.replace(/^(?:পিতা|পিতার নাম)\s*[:ঃ\-]?\s*/, '').trim();
+          father = inline || nextLine;
+        }
+        if (!mother && /^(?:মাতা|মাতার নাম)\s*[:ঃ\-]?/.test(line)) {
+          const inline = line.replace(/^(?:মাতা|মাতার নাম)\s*[:ঃ\-]?\s*/, '').trim();
+          mother = inline || nextLine;
+        }
+      }
+
+      if (!nameEn) {
+        for (const line of lines) {
+          if (/^[A-Z][A-Z\s\.]{3,}$/.test(line) &&
+              !/GOVERNMENT|PEOPLES|REPUBLIC|BANGLADESH|NATIONAL|IDENTITY|CARD|DATE|BIRTH|NID/.test(line)) {
+            nameEn = line; break;
+          }
+        }
+      }
+
+      document.getElementById('f_name_bn').value = nameBn;
+      document.getElementById('f_name_en').value = nameEn;
+      document.getElementById('f_father').value = father;
+      document.getElementById('f_mother').value = mother;
+      document.getElementById('f_dob').value = dob;
+      document.getElementById('f_nid').value = nid;
+
+      resultSection.style.display = 'block';
+      resultSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      showToast('তথ্য সিরিয়াল অনুযায়ী সাজানো হয়েছে!');
+    }
+
+    function copyField(inputId, btnEl) {
+      const val = document.getElementById(inputId).value.trim();
+      if (!val) { showToast('কপি করার মতো কোনো তথ্য নেই'); return; }
+      navigator.clipboard.writeText(val);
+      const oldText = btnEl.textContent;
+      btnEl.textContent = '✓ কপিড';
+      btnEl.classList.add('copied');
+      showToast(`কপি: ${val}`);
+      setTimeout(() => { btnEl.textContent = oldText; btnEl.classList.remove('copied'); }, 1500);
+    }
+
+    function copyAllFields() {
+      const data = [
+        `০১. নাম (বাংলা): ${document.getElementById('f_name_bn').value}`,
+        `০২. Name (English): ${document.getElementById('f_name_en').value}`,
+        `০৩. পিতার নাম: ${document.getElementById('f_father').value}`,
+        `০৪. মাতার নাম: ${document.getElementById('f_mother').value}`,
+        `০৫. জন্ম তারিখ: ${document.getElementById('f_dob').value}`,
+        `০৬. এনআইডি নম্বর: ${document.getElementById('f_nid').value}`
+      ].join('\n');
+      navigator.clipboard.writeText(data);
+      showToast('সব তথ্য কপি হয়েছে!');
+    }
+  </script>
 </body>
 </html>
