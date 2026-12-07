@@ -179,24 +179,6 @@
       padding: 14px;
     }
 
-    .lens-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 10px;
-      gap: 8px;
-    }
-
-    .lens-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      color: #0f172a;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    /* Big paste button */
     .paste-big-btn {
       width: 100%;
       padding: 13px 16px;
@@ -226,7 +208,6 @@
       margin-top: 8px;
     }
 
-    /* Manual textarea (collapsed by default, expand if needed) */
     .manual-toggle {
       font-size: 0.8rem;
       color: #2563eb;
@@ -244,7 +225,7 @@
     .lens-textarea {
       display: none;
       width: 100%;
-      min-height: 90px;
+      min-height: 95px;
       border: 1.5px solid #cbd5e1;
       border-radius: 9px;
       padding: 10px;
@@ -443,7 +424,6 @@
             ফাইল থেকে ছবি নির্বাচন করুন
           </button>
 
-          <!-- Camera = opens Google Lens directly on Android -->
           <button type="button" class="btn btn-dark" onclick="openGoogleLensCamera()">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"></path>
@@ -455,7 +435,6 @@
 
         <input type="file" id="fileInput" accept="image/*" hidden />
 
-        <!-- Image Preview (for file/paste uploads) -->
         <div class="preview-area" id="previewArea">
           <img id="previewImg" src="" alt="NID Preview" />
           <div class="preview-actions">
@@ -464,9 +443,9 @@
         </div>
       </div>
 
-      <!-- Paste Section — single button -->
+      <!-- Paste Section -->
       <div class="lens-section">
-        <p class="paste-hint" style="margin-bottom:10px;">Google Lens → "Select all" → "Copy text" করুন, তারপর নিচের বাটনে চাপুন</p>
+        <p class="paste-hint" style="margin-top:0; margin-bottom:10px;">Google Lens → "Select all" → "Copy text" করুন, তারপর নিচের বাটনে চাপুন</p>
         <button type="button" class="paste-big-btn" onclick="pasteAndParse()">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
@@ -474,7 +453,15 @@
           </svg>
           📋 পেস্ট করুন ও তথ্য সাজান
         </button>
-        <textarea id="lensInput" class="lens-textarea" style="display:none;"></textarea>
+
+        <button type="button" id="manualToggle" class="manual-toggle" onclick="toggleManual()">
+          ✎ নিজে টেক্সট পেস্ট করতে চাইলে এখানে চাপুন
+        </button>
+
+        <textarea id="lensInput" class="lens-textarea" placeholder="Google Lens থেকে কপি করা টেক্সট এখানে পেস্ট করুন..."></textarea>
+        <button type="button" id="manualParseBtn" class="manual-parse-btn" onclick="parseLensText()">
+          তথ্য সাজান
+        </button>
       </div>
 
       <!-- Serial Output Cards -->
@@ -597,7 +584,6 @@
       fileInput.value = '';
     }
 
-    // Drag & drop
     dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
     dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
     dropZone.addEventListener('drop', (e) => {
@@ -606,7 +592,6 @@
       if (e.dataTransfer.files.length) handleImageFile(e.dataTransfer.files[0]);
     });
 
-    // Ctrl+V image paste (desktop)
     document.addEventListener('paste', (e) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -618,10 +603,8 @@
       }
     });
 
-    // Auto-parse when typing/pasting in manual textarea
     lensInput.addEventListener('paste', () => setTimeout(parseLensText, 100));
 
-    // Toggle manual textarea
     function toggleManual() {
       manualOpen = !manualOpen;
       lensInput.classList.toggle('open', manualOpen);
@@ -632,7 +615,6 @@
       if (manualOpen) lensInput.focus();
     }
 
-    // ONE-TAP: paste from clipboard and auto parse
     async function pasteAndParse() {
       try {
         const text = await navigator.clipboard.readText();
@@ -643,23 +625,15 @@
         lensInput.value = text;
         parseLensText();
       } catch (err) {
-        // Browser blocked clipboard read (e.g. no focus or permission)
-        // Open manual box as fallback
         if (!manualOpen) toggleManual();
         lensInput.focus();
         showToast('বক্সে চেপে ধরে Paste করুন — তারপর স্বয়ংক্রিয়ভাবে সাজাবে');
       }
     }
 
-    // Open Google Lens camera directly (Android)
     function openGoogleLensCamera() {
-      // Try Android intent for Lens camera scan
       const intentUrl = 'intent://lens/#Intent;scheme=googleapp;package=com.google.ar.lens;action=com.google.android.apps.lens.action.CAMERA_SCAN;end';
-
-      // Fallback: open Google Lens on the web
-      // We try the intent, then fall back after a short delay
       let appOpened = false;
-
       const startTime = Date.now();
 
       window.addEventListener('blur', function onBlur() {
@@ -671,79 +645,93 @@
 
       setTimeout(() => {
         if (!appOpened) {
-          // On iOS or desktop, fall back to web Lens upload
           window.open('https://lens.google.com/', '_blank');
         }
       }, 2000);
     }
 
-    // Date formatter
+    function toEnglishDigits(str) {
+      const bnDigits = { '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4', '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9' };
+      return str.replace(/[০-৯]/g, d => bnDigits[d] || d);
+    }
+
     function formatDOB(rawDate) {
+      const cleaned = toEnglishDigits(rawDate).replace(/\s+/g, ' ').trim();
       const months = {
-        jan:'01', january:'01', feb:'02', february:'02',
-        mar:'03', march:'03', apr:'04', april:'04',
-        may:'05', jun:'06', june:'06', jul:'07', july:'07',
-        aug:'08', august:'08', sep:'09', sept:'09', september:'09',
-        oct:'10', october:'10', nov:'11', november:'11',
-        dec:'12', december:'12'
+        jan: '01', january: '01',
+        feb: '02', february: '02',
+        mar: '03', march: '03',
+        apr: '04', april: '04',
+        may: '05',
+        jun: '06', june: '06',
+        jul: '07', july: '07',
+        aug: '08', august: '08',
+        sep: '09', sept: '09', september: '09',
+        oct: '10', october: '10',
+        nov: '11', november: '11',
+        dec: '12', december: '12'
       };
-      const m1 = rawDate.match(/(\d{1,2})[\s\-\/]+([A-Za-z]+)[\s\-\/,]+(\d{4})/);
+
+      const m1 = cleaned.match(/(\d{1,2})\s*[\-\/]?\s*([A-Za-z]+)\s*[\-\/,\s]*(\d[\d*]{1,3})/);
       if (m1) {
         const dd = m1[1].padStart(2, '0');
         const mm = months[m1[2].toLowerCase()] || m1[2];
         return `${dd}/${mm}/${m1[3]}`;
       }
-      const m2 = rawDate.match(/(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d{4})/);
-      if (m2) return `${m2[1].padStart(2,'0')}/${m2[2].padStart(2,'0')}/${m2[3]}`;
-      return rawDate.trim();
+
+      const m2 = cleaned.match(/(\d{1,2})[\-\/\.](\d{1,2})[\-\/\.](\d[\d*]{1,3})/);
+      if (m2) {
+        return `${m2[1].padStart(2, '0')}/${m2[2].padStart(2, '0')}/${m2[3]}`;
+      }
+
+      return cleaned;
     }
 
-    // Parser
     function parseLensText() {
       const raw = lensInput.value.trim();
       if (!raw) return;
 
-      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const normalized = toEnglishDigits(raw).replace(/\r\n/g, '\n');
       let nameBn = '', nameEn = '', father = '', mother = '', dob = '', nid = '';
 
-      for (const line of lines) {
-        const dobMatch = line.match(/(\d{1,2}[\s\-\/]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*[\s\-\/,]+\d{4}|\d{1,2}[\-\/\.]\d{1,2}[\-\/\.]\d{4})/i);
-        if (dobMatch && !dob) { dob = formatDOB(dobMatch[1]); }
+      const dobMatch = normalized.match(
+        /(?:Date\s*of\s*Birth|DOB|জন্ম\s*তারিখ)?[\s:ঃ\-]*(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\s+\d[\d*]{1,3}|\d{1,2}[\-\/\.]\d{1,2}[\-\/\.]\d[\d*]{1,3})/i
+      );
+      if (dobMatch) {
+        dob = formatDOB(dobMatch[1]);
       }
 
-      for (const line of lines) {
-        const cleaned = line.replace(/[\s\-]/g, '');
-        const nidMatch = cleaned.match(/(?:IDNO|NIDNo|NID|No)?[:\.]?(\d{10}|\d{13}|\d{17})/i);
-        if (nidMatch && !nid) { nid = nidMatch[1]; }
+      const nidMatch = normalized.match(
+        /(?:NID\s*No\.?|ID\s*NO\.?|এনআইডি(?:\s*নম্বর)?|পরিচয়পত্র\s*নম্বর)[\s:ঃ\-]*([0-9*\s-]{8,25})/i
+      );
+      if (nidMatch) {
+        nid = nidMatch[1].replace(/\s+/g, ' ').trim();
+      } else {
+        const fallbackNid = normalized.match(/\b(\d{3}[\s*]*\d{3}[\s*]*\d{4}|\d{10}|\d{13}|\d{17})\b/);
+        if (fallbackNid) nid = fallbackNid[1].replace(/\s+/g, ' ').trim();
       }
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const nextLine = lines[i + 1] || '';
+      const stopPattern = '(?=\\s+(?:Name|নাম|পিতা|পিতার\\s*নাম|মাতা|মাতার\\s*নাম|Date\\s*of\\s*Birth|জন্ম\\s*তারিখ|NID\\s*No\\.?|ID\\s*NO\\.?|বাংলাদেশ|গণপ্রজাতন্ত্রী|Government|National\\s*ID)|$)';
 
-        if (!nameBn && /^নাম\s*[:ঃ\-]?/.test(line)) {
-          const inline = line.replace(/^নাম\s*[:ঃ\-]?\s*/, '').trim();
-          nameBn = inline || nextLine;
-        }
-        if (!nameEn && /^Name\s*[:\-]?/i.test(line)) {
-          const inline = line.replace(/^Name\s*[:\-]?\s*/i, '').trim();
-          nameEn = inline || nextLine;
-        }
-        if (!father && /^(?:পিতা|পিতার নাম)\s*[:ঃ\-]?/.test(line)) {
-          const inline = line.replace(/^(?:পিতা|পিতার নাম)\s*[:ঃ\-]?\s*/, '').trim();
-          father = inline || nextLine;
-        }
-        if (!mother && /^(?:মাতা|মাতার নাম)\s*[:ঃ\-]?/.test(line)) {
-          const inline = line.replace(/^(?:মাতা|মাতার নাম)\s*[:ঃ\-]?\s*/, '').trim();
-          mother = inline || nextLine;
-        }
-      }
+      const bnMatch = normalized.match(new RegExp('(?:^|[\\n\\s])নাম\\s*[:ঃ\\-]?\\s*(.+?)' + stopPattern, 'i'));
+      if (bnMatch) nameBn = bnMatch[1].trim();
+
+      const enMatch = normalized.match(new RegExp('(?:^|[\\n\\s])Name\\s*[:ঃ\\-]?\\s*(.+?)' + stopPattern, 'i'));
+      if (enMatch) nameEn = enMatch[1].trim();
+
+      const fatherMatch = normalized.match(new RegExp('(?:^|[\\n\\s])(?:পিতা|পিতার\\s*নাম)\\s*[:ঃ\\-]?\\s*(.+?)' + stopPattern, 'i'));
+      if (fatherMatch) father = fatherMatch[1].trim();
+
+      const motherMatch = normalized.match(new RegExp('(?:^|[\\n\\s])(?:মাতা|মাতার\\s*নাম)\\s*[:ঃ\\-]?\\s*(.+?)' + stopPattern, 'i'));
+      if (motherMatch) mother = motherMatch[1].trim();
 
       if (!nameEn) {
+        const lines = normalized.split('\n').map(l => l.trim()).filter(Boolean);
         for (const line of lines) {
-          if (/^[A-Z][A-Z\s\.]{3,}$/.test(line) &&
+          if (/^[A-Z][A-Z\s\.\*]{2,}$/.test(line) &&
               !/GOVERNMENT|PEOPLES|REPUBLIC|BANGLADESH|NATIONAL|IDENTITY|CARD|DATE|BIRTH|NID/.test(line)) {
-            nameEn = line; break;
+            nameEn = line;
+            break;
           }
         }
       }
