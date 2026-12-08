@@ -393,6 +393,28 @@
     }
     .btn-clear:hover { color: var(--text); border-color: var(--border-hi); }
 
+    .btn-copy-all {
+      background: var(--green-bg);
+      border: 1px solid var(--green);
+      color: var(--green);
+      border-radius: var(--radius-sm);
+      padding: 11px 22px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, opacity 0.15s;
+      margin-right: auto;
+    }
+    .btn-copy-all:hover { background: rgba(34,197,94,.22); }
+    .btn-copy-all:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .field-row.active-copy {
+      background: var(--accent-bg) !important;
+      outline: 1px solid var(--accent);
+    }
+    .field-row.active-copy .copy-hint { color: var(--accent) !important; }
+    .field-row.active-copy .field-label { color: var(--accent); }
+
     /* ── Doc type badge ── */
     .doc-badge {
       display: inline-block;
@@ -489,6 +511,7 @@
   </div>
 
   <div class="bottom-bar">
+    <button class="btn-copy-all" id="btnCopyAll" onclick="copyAllSequential()" style="display:none">Copy All</button>
     <button class="btn-clear" onclick="clearAll()">Clear</button>
   </div>
 
@@ -758,6 +781,12 @@
     });
 
     area.appendChild(container);
+
+    // ── FIX: reset button state before showing ──
+    const btn = document.getElementById("btnCopyAll");
+    btn.disabled = false;
+    btn.textContent = "Copy All";
+    btn.style.display = "";
   }
 
   function silentCopy(text) {
@@ -789,6 +818,52 @@
     document.getElementById("jsonInput").value = "";
     showEmpty();
     setStatus("Cleared — নতুন JSON paste করুন।");
+    const btn = document.getElementById("btnCopyAll");
+    btn.disabled = false;
+    btn.textContent = "Copy All";
+    btn.style.display = "none";
+  }
+
+  function copyAllSequential() {
+    const btn = document.getElementById("btnCopyAll");
+    const rows = [...document.querySelectorAll(".field-row:not(.not-found)")];
+    if (!rows.length) return;
+
+    btn.disabled = true;
+    btn.textContent = "Copying…";
+
+    let i = 0;
+    function next() {
+      if (i > 0) {
+        rows[i - 1].classList.remove("active-copy");
+        rows[i - 1].classList.add("copied");
+        const prevHint = rows[i - 1].querySelector(".copy-hint");
+        if (prevHint) prevHint.textContent = "Copied ✓";
+      }
+      if (i >= rows.length) {
+        setTimeout(() => clearAll(), 600);
+        return;
+      }
+
+      const row = rows[i];
+      row.classList.add("active-copy");
+      row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+
+      const hint = row.querySelector(".copy-hint");
+      if (hint) hint.textContent = "Copying…";
+
+      const valEl = row.querySelector(".field-val");
+      const text = valEl ? valEl.textContent.trim() : "";
+
+      const done = () => { i++; setTimeout(next, 100); };
+      if (text && navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(done).catch(() => { silentCopy(text); done(); });
+      } else {
+        if (text) silentCopy(text);
+        done();
+      }
+    }
+    next();
   }
 </script>
 </body>
