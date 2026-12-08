@@ -69,6 +69,154 @@
       margin-top: 1px;
     }
 
+    /* ── Settings FAB ── */
+    .fab-settings {
+      position: fixed;
+      bottom: 22px;
+      right: 18px;
+      width: 44px; height: 44px;
+      background: var(--surface);
+      border: 1px solid var(--border-hi);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      z-index: 100;
+      transition: background 0.15s, border-color 0.15s, transform 0.2s;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.4);
+    }
+    .fab-settings:hover { background: var(--surface-2); border-color: var(--accent); }
+    .fab-settings.open { transform: rotate(45deg); }
+    .fab-settings svg { width: 18px; height: 18px; color: var(--text-muted); }
+    .fab-settings:hover svg { color: var(--accent); }
+
+    /* ── Settings Drawer ── */
+    .settings-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      z-index: 90;
+    }
+    .settings-overlay.open { display: block; }
+
+    .settings-drawer {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border-hi);
+      border-radius: 16px 16px 0 0;
+      padding: 20px 16px 32px;
+      z-index: 95;
+      transform: translateY(100%);
+      transition: transform 0.25s cubic-bezier(0.32,0.72,0,1);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .settings-drawer.open { transform: translateY(0); }
+
+    .drawer-handle {
+      width: 36px; height: 4px;
+      background: var(--border-hi);
+      border-radius: 2px;
+      margin: 0 auto 18px;
+    }
+    .drawer-title {
+      font-size: 0.85rem;
+      font-weight: 650;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    .drawer-desc {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .shared-text-box {
+      width: 100%;
+      min-height: 110px;
+      padding: 11px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      line-height: 1.6;
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .shared-text-box:focus { border-color: var(--accent); }
+    .shared-text-box::placeholder { color: var(--text-dim); }
+
+    .drawer-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .btn-save {
+      flex: 1;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 11px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .btn-save:hover { background: #3b7bf0; }
+    .btn-save:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-copy-shared {
+      background: none;
+      border: 1px solid var(--border-hi);
+      color: var(--text-muted);
+      border-radius: var(--radius-sm);
+      padding: 11px 16px;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.15s, border-color 0.15s;
+      white-space: nowrap;
+    }
+    .btn-copy-shared:hover { color: var(--text); border-color: var(--accent); }
+    .btn-copy-shared.copied { color: var(--green); border-color: var(--green); }
+
+    .drawer-status {
+      font-size: 0.75rem;
+      min-height: 18px;
+      margin-top: 8px;
+      color: var(--text-muted);
+      transition: color 0.2s;
+    }
+    .drawer-status.ok  { color: var(--green); }
+    .drawer-status.err { color: var(--red); }
+
+    /* Shared text display (read-only viewer) */
+    .shared-preview {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      color: var(--text);
+      line-height: 1.6;
+      white-space: pre-wrap;
+      word-break: break-word;
+      cursor: pointer;
+      transition: background 0.15s;
+      user-select: none;
+      min-height: 48px;
+    }
+    .shared-preview:hover { background: var(--surface-2); }
+    .shared-preview.copied { background: var(--green-bg); color: var(--green); }
+    .shared-preview.empty-preview { color: var(--text-dim); font-style: italic; }
+
     /* ── Input panel ── */
     .input-panel {
       background: var(--surface);
@@ -95,7 +243,7 @@
       letter-spacing: -0.01em;
     }
     .btn-paste:hover { background: #3b7bf0; }
-    .btn-paste:active { background: #2d6de3; transform: none; }
+    .btn-paste:active { background: #2d6de3; }
     .btn-paste svg { width: 15px; height: 15px; flex-shrink: 0; }
 
     .manual-toggle {
@@ -188,8 +336,6 @@
       font-weight: 600;
       color: var(--text-muted);
       margin-bottom: 3px;
-      text-transform: none;
-      letter-spacing: 0;
     }
     .field-row.copied .field-label { color: var(--green); }
 
@@ -235,6 +381,19 @@
     }
     .btn-clear:hover { color: var(--text); border-color: var(--border-hi); }
 
+    /* ── Doc type badge ── */
+    .doc-badge {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      margin-bottom: 8px;
+      letter-spacing: 0.01em;
+    }
+    .badge-nid { background: var(--accent-bg); color: var(--accent); border: 1px solid rgba(79,142,247,.25); }
+    .badge-bc  { background: rgba(168,85,247,.12); color: #c084fc; border: 1px solid rgba(168,85,247,.25); }
+
     /* ── Empty state ── */
     .empty-state {
       display: flex;
@@ -250,6 +409,20 @@
     }
     .empty-state svg { width: 28px; height: 28px; opacity: 0.5; }
     .empty-state p { font-size: 0.8rem; }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .divider {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 16px 0;
+    }
   </style>
 </head>
 <body>
@@ -264,7 +437,7 @@
     </div>
     <div class="header-text">
       <h1>NID JSON Extractor</h1>
-      <p>100% Offline · Clipboard থেকে field বের করুন</p>
+      <p>NID · জন্ম নিবন্ধন · 100% Offline</p>
     </div>
   </div>
 
@@ -309,14 +482,148 @@
 
 </div>
 
+<!-- Settings FAB -->
+<button class="fab-settings" id="fabSettings" onclick="toggleDrawer()" title="Settings">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="12" cy="12" r="3"/>
+    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+  </svg>
+</button>
+
+<!-- Overlay -->
+<div class="settings-overlay" id="settingsOverlay" onclick="toggleDrawer()"></div>
+
+<!-- Settings Drawer -->
+<div class="settings-drawer" id="settingsDrawer">
+  <div class="drawer-handle"></div>
+  <div class="drawer-title">Shared Notice Board</div>
+  <div class="drawer-desc">এখানে যা লিখবেন সবাই দেখতে ও copy করতে পারবে। Firebase-এ realtime save হয়।</div>
+
+  <!-- Current shared text (read by all) -->
+  <div class="section-label">সবাই দেখছে</div>
+  <div class="shared-preview empty-preview" id="sharedPreview" onclick="copySharedPreview()">লোড হচ্ছে…</div>
+
+  <hr class="divider">
+
+  <!-- Edit & save (write) -->
+  <div class="section-label">নতুন লেখা দিন</div>
+  <textarea class="shared-text-box" id="sharedInput" placeholder="এখানে লিখুন… সবাই দেখতে পাবে"></textarea>
+  <div class="drawer-actions">
+    <button class="btn-save" id="btnSave" onclick="saveSharedText()">Save & Publish</button>
+    <button class="btn-copy-shared" id="btnCopyShared" onclick="copySharedPreview()">Copy</button>
+  </div>
+  <div class="drawer-status" id="drawerStatus"></div>
+</div>
+
+<!-- Firebase -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyC0ogODNObdGVCbbI3LFto3nbqNHvyiruo",
+    authDomain: "bk-refer.firebaseapp.com",
+    databaseURL: "https://bk-refer-default-rtdb.firebaseio.com",
+    projectId: "bk-refer",
+    storageBucket: "bk-refer.firebasestorage.app",
+    messagingSenderId: "584006232488",
+    appId: "1:584006232488:web:28c57a40acba25e481959d",
+    measurementId: "G-NBM8T9ST7B"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db  = getDatabase(app);
+  const noticeRef = ref(db, "notice_board/text");
+
+  // Live listener — realtime update
+  onValue(noticeRef, (snap) => {
+    const val = snap.val();
+    const preview = document.getElementById("sharedPreview");
+    if (val) {
+      preview.textContent = val;
+      preview.classList.remove("empty-preview");
+      window._sharedText = val;
+    } else {
+      preview.textContent = "এখনো কিছু লেখা হয়নি।";
+      preview.classList.add("empty-preview");
+      window._sharedText = "";
+    }
+  });
+
+  // Save
+  window.saveSharedText = async function() {
+    const text = document.getElementById("sharedInput").value.trim();
+    const btn  = document.getElementById("btnSave");
+    const st   = document.getElementById("drawerStatus");
+    if (!text) { setDrawerStatus("কিছু লিখুন আগে।", "err"); return; }
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+      await set(noticeRef, text);
+      document.getElementById("sharedInput").value = "";
+      setDrawerStatus("Saved! সবাই এখন দেখতে পাচ্ছে।", "ok");
+    } catch (e) {
+      setDrawerStatus("Error: " + e.message, "err");
+    }
+    btn.disabled = false;
+    btn.textContent = "Save & Publish";
+  };
+</script>
+
 <script>
-  const SCHEMA = [
+  /* ── Settings drawer ── */
+  function toggleDrawer() {
+    const fab     = document.getElementById("fabSettings");
+    const overlay = document.getElementById("settingsOverlay");
+    const drawer  = document.getElementById("settingsDrawer");
+    const open    = drawer.classList.toggle("open");
+    overlay.classList.toggle("open", open);
+    fab.classList.toggle("open", open);
+  }
+
+  function setDrawerStatus(msg, type = "") {
+    const el = document.getElementById("drawerStatus");
+    el.textContent = msg;
+    el.className = "drawer-status" + (type ? " " + type : "");
+  }
+
+  function copySharedPreview() {
+    const text = window._sharedText || "";
+    if (!text) return;
+    const preview = document.getElementById("sharedPreview");
+    const btn     = document.getElementById("btnCopyShared");
+    const done = () => {
+      preview.classList.add("copied");
+      btn.textContent = "Copied ✓";
+      btn.classList.add("copied");
+      setTimeout(() => {
+        preview.classList.remove("copied");
+        btn.textContent = "Copy";
+        btn.classList.remove("copied");
+      }, 1300);
+    };
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(() => { silentCopy(text); done(); });
+    } else { silentCopy(text); done(); }
+  }
+
+  /* ── NID / Birth Certificate schemas ── */
+  const NID_SCHEMA = [
     { key: "name_bangla",   label: "Name (Bangla)" },
     { key: "name_english",  label: "Name (English)" },
     { key: "fathers_name",  label: "Father's Name" },
     { key: "mothers_name",  label: "Mother's Name" },
     { key: "date_of_birth", label: "Date of Birth" },
     { key: "nid_no",        label: "NID No" },
+  ];
+
+  const BC_SCHEMA = [
+    { key: "name_bangla",          label: "Name (Bangla)" },
+    { key: "name_english",         label: "Name (English)" },
+    { key: "fathers_name_bangla",  label: "Father's Name (Bangla)" },
+    { key: "mothers_name_bangla",  label: "Mother's Name (Bangla)" },
+    { key: "registration_number",  label: "Registration No" },
+    { key: "date_of_birth",        label: "Date of Birth" },
   ];
 
   function setStatus(msg, type = "") {
@@ -366,8 +673,10 @@
     }
     try {
       const data = JSON.parse(extractJsonBlock(raw));
-      renderFields(data);
-      setStatus("JSON loaded — যেকোনো field-এ tap করলেই copy হবে।", "ok");
+      const docType = data.document_type || "nid";
+      renderFields(data, docType);
+      const label = docType === "birth_certificate" ? "Birth Certificate" : "NID";
+      setStatus(`${label} loaded — যেকোনো field-এ tap করলেই copy হবে।`, "ok");
     } catch {
       showEmpty();
       setStatus("Valid JSON পাওয়া যায়নি। পুরো JSON block copy করে আবার try করুন।", "err");
@@ -387,12 +696,21 @@
       </div>`;
   }
 
-  function renderFields(data) {
+  function renderFields(data, docType) {
+    const schema = docType === "birth_certificate" ? BC_SCHEMA : NID_SCHEMA;
     const area = document.getElementById("outputArea");
+    area.innerHTML = "";
+
+    // Doc type badge
+    const badge = document.createElement("div");
+    badge.className = "doc-badge " + (docType === "birth_certificate" ? "badge-bc" : "badge-nid");
+    badge.textContent = docType === "birth_certificate" ? "জন্ম নিবন্ধন সনদ" : "জাতীয় পরিচয়পত্র";
+    area.appendChild(badge);
+
     const container = document.createElement("div");
     container.className = "fields";
 
-    SCHEMA.forEach(item => {
+    schema.forEach(item => {
       const val = data[item.key] != null ? String(data[item.key]) : "";
 
       const row = document.createElement("div");
@@ -423,14 +741,11 @@
       container.appendChild(row);
     });
 
-    area.innerHTML = "";
     area.appendChild(container);
   }
 
   function silentCopy(text) {
-    const ta = Object.assign(document.createElement("textarea"), {
-      value: text, readOnly: true
-    });
+    const ta = Object.assign(document.createElement("textarea"), { value: text, readOnly: true });
     ta.style.cssText = "position:fixed;top:-9999px;opacity:0;";
     document.body.appendChild(ta);
     ta.select(); ta.setSelectionRange(0, 99999);
