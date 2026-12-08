@@ -350,6 +350,18 @@
     }
     .field-val.empty { color: var(--text-dim); font-style: italic; }
 
+    .field-row.not-found {
+      cursor: default !important;
+      opacity: 0.42;
+    }
+    .field-row.not-found:hover { background: var(--surface) !important; }
+    .field-row.not-found .copy-hint {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--text-dim) !important;
+      font-size: 0.68rem;
+    }
+
     .copy-hint {
       flex-shrink: 0;
       padding: 0 14px;
@@ -715,12 +727,12 @@
     container.className = "fields";
 
     schema.forEach(item => {
-      const val = data[item.key] != null ? String(data[item.key]) : "";
+      const rawVal = data[item.key] != null ? String(data[item.key]) : "";
+      const val = /^not found$/i.test(rawVal.trim()) ? "" : rawVal;
 
       const row = document.createElement("div");
-      row.className = "field-row";
+      row.className = "field-row" + (val ? "" : " not-found");
       if (val) row.onclick = () => copyRow(val, row);
-      else row.style.cursor = "default";
 
       const left = document.createElement("div");
       left.className = "field-left";
@@ -738,7 +750,7 @@
 
       const hint = document.createElement("div");
       hint.className = "copy-hint";
-      hint.textContent = val ? "tap to copy" : "";
+      hint.textContent = val ? "tap to copy" : "not found";
 
       row.appendChild(left);
       row.appendChild(hint);
