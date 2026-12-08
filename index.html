@@ -609,21 +609,25 @@
 
   /* ── NID / Birth Certificate schemas ── */
   const NID_SCHEMA = [
-    { key: "name_bangla",   label: "Name (Bangla)" },
-    { key: "name_english",  label: "Name (English)" },
-    { key: "fathers_name",  label: "Father's Name" },
-    { key: "mothers_name",  label: "Mother's Name" },
-    { key: "date_of_birth", label: "Date of Birth" },
-    { key: "nid_no",        label: "NID No" },
+    { key: "name_bangla",          label: "Name (Bangla)" },
+    { key: "name_english",         label: "Name (English)" },
+    { key: "fathers_name",         label: "Father's Name (Bangla)" },
+    { key: "fathers_name_english", label: "Father's Name (English)" },
+    { key: "mothers_name",         label: "Mother's Name (Bangla)" },
+    { key: "mothers_name_english", label: "Mother's Name (English)" },
+    { key: "date_of_birth",        label: "Date of Birth" },
+    { key: "nid_no",               label: "NID No" },
   ];
 
   const BC_SCHEMA = [
-    { key: "name_bangla",          label: "Name (Bangla)" },
-    { key: "name_english",         label: "Name (English)" },
-    { key: "fathers_name_bangla",  label: "Father's Name (Bangla)" },
-    { key: "mothers_name_bangla",  label: "Mother's Name (Bangla)" },
-    { key: "registration_number",  label: "Registration No" },
-    { key: "date_of_birth",        label: "Date of Birth" },
+    { key: "name_bangla",           label: "Name (Bangla)" },
+    { key: "name_english",          label: "Name (English)" },
+    { key: "fathers_name_bangla",   label: "Father's Name (Bangla)" },
+    { key: "fathers_name_english",  label: "Father's Name (English)" },
+    { key: "mothers_name_bangla",   label: "Mother's Name (Bangla)" },
+    { key: "mothers_name_english",  label: "Mother's Name (English)" },
+    { key: "registration_number",   label: "Registration No" },
+    { key: "date_of_birth",         label: "Date of Birth" },
   ];
 
   function setStatus(msg, type = "") {
