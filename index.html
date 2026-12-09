@@ -70,7 +70,7 @@
 
     .fab-settings {
       position: fixed;
-      bottom: 22px;
+      top: 18px;
       right: 18px;
       width: 44px; height: 44px;
       background: var(--surface);
@@ -593,6 +593,17 @@
     <button class="btn-copy-shared" id="btnCopyShared" onclick="copySharedPreview()">Copy</button>
   </div>
   <div class="drawer-status" id="drawerStatus"></div>
+
+  <hr class="divider">
+
+  <div class="section-label">AI Prompt (camera auto-send)</div>
+  <div class="shared-preview empty-preview" id="promptPreview" onclick="copyPromptPreview()">লোড হচ্ছে…</div>
+  <textarea class="shared-text-box" id="promptInput" placeholder="AI er jonno system prompt text এখানে দিন"></textarea>
+  <div class="drawer-actions">
+    <button class="btn-save" id="btnSavePrompt" onclick="savePromptText()">Save & Publish</button>
+    <button class="btn-copy-shared" id="btnCopyPrompt" onclick="copyPromptPreview()">Copy</button>
+  </div>
+  <div class="drawer-status" id="promptStatus"></div>
 </div>
 
 <!-- Firebase -->
@@ -614,6 +625,46 @@
   const app = initializeApp(firebaseConfig);
   const db  = getDatabase(app);
   const noticeRef = ref(db, "notice_board/text");
+  const promptRef = ref(db, "notice_board/prompt");
+
+  onValue(promptRef, (snap) => {
+    const val = snap.val();
+    const preview = document.getElementById("promptPreview");
+    if (val) {
+      preview.textContent = val;
+      preview.classList.remove("empty-preview");
+    } else {
+      preview.textContent = "এখনো prompt save হয়নি।";
+      preview.classList.add("empty-preview");
+    }
+  });
+
+  window.savePromptText = async function() {
+    const text = document.getElementById("promptInput").value.trim();
+    const btn  = document.getElementById("btnSavePrompt");
+    const st   = document.getElementById("promptStatus");
+    if (!text) { st.textContent = "কিছু লিখুন আগে।"; st.className = "drawer-status err"; return; }
+    btn.disabled = true;
+    btn.textContent = "Saving…";
+    try {
+      await set(promptRef, text);
+      document.getElementById("promptInput").value = "";
+      st.textContent = "Saved! camera button এখন এটাই auto-send করবে।";
+      st.className = "drawer-status ok";
+    } catch (e) {
+      st.textContent = "Error: " + e.message;
+      st.className = "drawer-status err";
+    }
+    btn.disabled = false;
+    btn.textContent = "Save & Publish";
+  };
+
+  window.copyPromptPreview = function() {
+    const preview = document.getElementById("promptPreview");
+    const text = preview.textContent;
+    if (!text || preview.classList.contains("empty-preview")) return;
+    navigator.clipboard?.writeText(text).catch(() => {});
+  };
 
   onValue(noticeRef, (snap) => {
     const val = snap.val();
@@ -911,7 +962,7 @@
       const valEl = row.querySelector(".field-val");
       const text = valEl ? valEl.textContent.trim() : "";
 
-      const done = () => { i++; setTimeout(next, 30); };
+      const done = () => { i++; setTimeout(next, 100); };
       if (text && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => { silentCopy(text); done(); });
       } else {
