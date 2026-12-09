@@ -626,9 +626,12 @@
   function openCamera() {
     const pkg = "com.google.android.googlequicksearchbox";
     const fallbackUrl = encodeURIComponent("https://www.google.com/search?udm=50&aep=95");
+    // VIEW intent on an https host — this is what makes Chrome actually hand off
+    // to the Google app instead of just rendering the page itself. A bare
+    // LAUNCHER/MAIN intent (no scheme+host) gets ignored by most browsers.
     const intentUrl =
-      "intent://#Intent;action=android.intent.action.MAIN;" +
-      "category=android.intent.category.LAUNCHER;" +
+      "intent://www.google.com/search?udm=50&aep=95#Intent;" +
+      "scheme=https;" +
       "package=" + pkg + ";" +
       "S.browser_fallback_url=" + fallbackUrl + ";end";
 
