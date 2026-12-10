@@ -900,7 +900,7 @@
       const valEl = row.querySelector(".field-val");
       const text = valEl ? valEl.textContent.trim() : "";
 
-      const done = () => { i++; setTimeout(next, 100); };
+      const done = () => { i++; setTimeout(next, 20); };
       if (text && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => { silentCopy(text); done(); });
       } else {
