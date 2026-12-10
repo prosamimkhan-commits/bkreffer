@@ -221,46 +221,6 @@
       margin-bottom: 10px;
     }
 
-    .fab-back {
-      position: fixed;
-      top: 50%;
-      right: 10px;
-      transform: translateY(-50%);
-      width: 64px;
-      height: 64px;
-      border-radius: 50%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border-hi);
-      box-shadow: 0 2px 12px rgba(0,0,0,.35);
-      z-index: 999999;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .fab-back svg { width: 28px; height: 28px; }
-
-    .btn-camera {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text-muted);
-      border: none;
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      transition: background 0.15s, color 0.15s;
-      letter-spacing: -0.01em;
-    }
-    .btn-camera:hover { background: var(--border); color: var(--text); }
-    .btn-camera svg { width: 14px; height: 14px; flex-shrink: 0; }
-
     .btn-paste {
       width: 100%;
       background: var(--accent);
@@ -508,14 +468,6 @@
   </div>
 
   <div class="input-panel">
-    <button class="btn-camera" onclick="openCamera()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
-        <circle cx="12" cy="13" r="4"/>
-      </svg>
-      Camera / AI Search খুলুন
-    </button>
-
     <button class="btn-paste" onclick="pasteFromClipboard()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <rect x="9" y="2" width="6" height="4" rx="1"/>
@@ -559,12 +511,6 @@
 </div>
 
 <!-- Settings FAB -->
-<button class="fab-back" onclick="goBackStep()" title="Back">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M9 18l6-6-6-6"/>
-  </svg>
-</button>
-
 <button class="fab-settings" id="fabSettings" onclick="toggleDrawer()" title="Settings">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
     <circle cx="12" cy="12" r="3"/>
@@ -700,14 +646,6 @@
 </script>
 
 <script>
-  function goBackStep() {
-    window.history.back();
-  }
-
-  function openCamera() {
-    window.open("https://www.google.com/search?udm=50&aep=95", "_blank", "noopener,noreferrer");
-  }
-
   window.addEventListener('load', () => {
     navigator.clipboard.readText().then(text => {
       if (text?.trim()) {
@@ -962,7 +900,7 @@
       const valEl = row.querySelector(".field-val");
       const text = valEl ? valEl.textContent.trim() : "";
 
-      const done = () => { i++; setTimeout(next, 30); };
+      const done = () => { i++; setTimeout(next, 100); };
       if (text && navigator.clipboard?.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(() => { silentCopy(text); done(); });
       } else {
